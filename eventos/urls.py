@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import TemplateView  # <-- NUEVA IMPORTACIÓN
 from . import views
 
 urlpatterns = [
@@ -13,4 +14,8 @@ urlpatterns = [
     path('eliminar/<int:evento_id>/', views.eliminar_evento, name='eliminar_evento'),
     path('carrito/', views.carrito, name='carrito'),
     path('logout/', views.logout_usuario, name='logout'),
+    path('modificar-perfil/', views.modificar_perfil, name='modificar_perfil'),
+    
+    # --- NUEVA RUTA PARA EL SERVICE WORKER (PWA) ---
+    path('serviceworker.js', TemplateView.as_view(template_name="serviceworker.js", content_type='application/javascript'), name='serviceworker'),
 ]

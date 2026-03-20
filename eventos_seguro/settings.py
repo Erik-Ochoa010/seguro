@@ -100,17 +100,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Si quieres activar el middleware NoCache, descomenta estas líneas y agrega la clase NoCacheMiddleware a MIDDLEWARE
-# from django.utils.deprecation import MiddlewareMixin
-#
-# class NoCacheMiddleware(MiddlewareMixin):
-#     def process_response(self, request, response):
-#         if request.user.is_authenticated:
-#             response['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
-#             response['Pragma'] = 'no-cache'
-#             response['Expires'] = '0'
-#         return response
-
 # Seguridad para entorno local vs producción
 if LOCAL_DEV:
     SECURE_SSL_REDIRECT = False
@@ -136,3 +125,9 @@ AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(hours=1)  # periodo de enfriamiento de 1 hora
 AXES_USE_USER_AGENT = True  # para diferenciar usuarios por navegador
 AXES_LOCK_OUT_BY_COMBINATION_USER_AND_IP = True
+
+# ==========================================
+# CONFIGURACIÓN DE CORREOS PARA PRUEBAS (Consola)
+# ==========================================
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_HOST_USER = 'admin@eventosazteca.com'

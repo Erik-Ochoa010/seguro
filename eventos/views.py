@@ -15,6 +15,11 @@ import re
 import calendar
 from collections import defaultdict
 
+# --- NUEVOS IMPORTS PARA CORREOS ---
+from django.core.mail import send_mail
+from django.contrib.auth.models import User
+# -----------------------------------
+
 @never_cache
 def index(request):
     eventos = Evento.objects.all().order_by('fecha')
@@ -22,12 +27,17 @@ def index(request):
 
 @never_cache
 def registro(request):
+    # --- CANDADO: Si ya está logueado, lo mandamos al index ---
+    if request.user.is_authenticated:
+        return redirect('index')
+    # ----------------------------------------------------------
+    
     if request.method == 'POST':
         form = RegistroForm(request.POST)
         if form.is_valid():
             user = form.save()
-            auth_login(request, user)
-            messages.success(request, 'Registro exitoso. ¡Bienvenido!')
+            auth_login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            messages.success(request, 'Registro exitoso. ¡Bienvenido, Cráneo!')
             return redirect('index')
         else:
             messages.error(request, 'Hubo un error en el formulario. Por favor revisa los datos.')
@@ -40,8 +50,13 @@ def registro(request):
 
 @never_cache
 def login_usuario(request):
+    # --- CANDADO: Si ya está logueado, lo mandamos al index ---
+    if request.user.is_authenticated:
+        return redirect('index')
+    # ----------------------------------------------------------
+    
     if request.method == 'POST':
-        form = AuthenticationForm(request, data=request.POST)  # Importante pasar request
+        form = AuthenticationForm(request, data=request.POST) 
         if form.is_valid():
             user = form.get_user()
             auth_login(request, user)
@@ -50,7 +65,7 @@ def login_usuario(request):
         else:
             messages.error(request, 'Credenciales inválidas, intenta de nuevo.')
     else:
-        form = AuthenticationForm(request)  # Importante pasar request
+        form = AuthenticationForm(request) 
     return render(request, 'registro.html', {
         'login_form': form,
         'register_form': RegistroForm()
@@ -59,7 +74,23 @@ def login_usuario(request):
 def logout_usuario(request):
     logout(request)
     messages.success(request, 'Has cerrado sesión correctamente.')
-    return redirect('login')  # Cambia a la url que uses para login
+    return redirect('index') # <-- CAMBIO APLICADO: Antes decía 'login'
+
+# ==========================================
+# VISTA PARA MODIFICAR PERFIL
+# ==========================================
+@login_required
+@never_cache
+def modificar_perfil(request):
+    if request.method == 'POST':
+        user = request.user
+        user.first_name = request.POST.get('first_name', '')
+        user.email = request.POST.get('email', '')
+        user.save()
+        messages.success(request, '¡Tu perfil ha sido actualizado exitosamente!')
+        return redirect('index')
+    return render(request, 'modificar_perfil.html')
+# ==========================================
 
 def es_superadmin(user):
     return user.is_superuser
@@ -71,8 +102,21 @@ def crear_evento(request):
     if request.method == 'POST':
         form = EventoForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Evento creado con éxito.')
+            evento = form.save()
+            
+            # --- LÓGICA DE CORREO: NUEVO EVENTO ---
+            correos = list(User.objects.values_list('email', flat=True).exclude(email=''))
+            if correos:
+                send_mail(
+                    subject=f'🎟️ ¡Nuevo evento: {evento.titulo}!',
+                    message=f'Hola,\n\nSe acaba de publicar un evento increíble.\n\n📍 Evento: {evento.titulo}\n📅 Fecha: {evento.fecha}\n\n¡Entra a Eventos Azteca para ver más detalles y asegurar tus boletos!',
+                    from_email='notificaciones@eventosazteca.com',
+                    recipient_list=correos,
+                    fail_silently=True,
+                )
+            # --------------------------------------
+            
+            messages.success(request, 'Evento creado y notificación enviada a los usuarios.')
             return redirect('index')
         else:
             messages.error(request, 'Corrige los errores en el formulario.')
@@ -88,8 +132,21 @@ def editar_evento(request, evento_id):
     if request.method == 'POST':
         form = EventoForm(request.POST, request.FILES, instance=evento)
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Evento actualizado correctamente.')
+            evento_actualizado = form.save()
+            
+            # --- LÓGICA DE CORREO: EVENTO MODIFICADO ---
+            correos = list(User.objects.values_list('email', flat=True).exclude(email=''))
+            if correos:
+                send_mail(
+                    subject=f'🔄 Actualización de evento: {evento_actualizado.titulo}',
+                    message=f'Hola,\n\nTe avisamos que el evento "{evento_actualizado.titulo}" ha cambiado algunos de sus detalles.\n\nIngresa a tu cuenta para revisar la nueva información.',
+                    from_email='notificaciones@eventosazteca.com',
+                    recipient_list=correos,
+                    fail_silently=True,
+                )
+            # -------------------------------------------
+            
+            messages.success(request, 'Evento actualizado y notificación de cambios enviada.')
             return redirect('index')
         else:
             messages.error(request, 'Corrige los errores en el formulario.')
@@ -143,19 +200,14 @@ def calendario(request):
     hoy = date.today()
     año = 2025
 
-    # Filtrar eventos solo para el año 2025
     eventos = Evento.objects.filter(fecha__year=año).order_by('fecha')
-
-    # Crear diccionario para eventos por (mes, día)
     eventos_por_dia = defaultdict(list)
     for evento in eventos:
         eventos_por_dia[(evento.fecha.month, evento.fecha.day)].append(evento)
 
-    # Desde el mes actual si es 2025, si no mostrar desde enero
     mes_inicio = hoy.month if hoy.year == año else 1
-
     calendario_2025 = []
-    cal = calendar.Calendar(firstweekday=0)  # Lunes como primer día
+    cal = calendar.Calendar(firstweekday=0) 
 
     for mes_num in range(mes_inicio, 13):
         nombre_mes = datetime(año, mes_num, 1).strftime('%B').capitalize()
@@ -170,7 +222,7 @@ def calendario(request):
         'hoy': hoy,
         'eventos': eventos,
         'calendario_2025': calendario_2025,
-        'eventos_por_dia': dict(eventos_por_dia),  # para fácil acceso en la plantilla
+        'eventos_por_dia': dict(eventos_por_dia), 
     })
 
 def api_eventos(request):
@@ -183,7 +235,6 @@ def api_eventos(request):
         eventos = eventos.filter(fecha__range=(start, end))
 
     data = []
-
     for evento in eventos:
         data.append({
             'title': evento.titulo,

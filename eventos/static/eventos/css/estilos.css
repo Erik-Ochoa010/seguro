@@ -24,14 +24,8 @@ body {
   text-align: center;
   text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.7);
 }
-.hero h1 {
-  font-size: 3rem;
-}
-.hero p {
-  font-size: 1.2rem;
-  max-width: 700px;
-  margin: 0 auto;
-}
+.hero h1 { font-size: 3rem; }
+.hero p { font-size: 1.2rem; max-width: 700px; margin: 0 auto; }
 
 /* === SEPARADOR DECORATIVO === */
 .separador {
@@ -43,12 +37,17 @@ body {
   display: block;
   transition: width 0.3s ease, background-color 0.3s ease;
 }
-.separador:hover {
-  width: 120px;
-  background-color: #157347;
-}
+.separador:hover { width: 120px; background-color: #157347; }
 
-/* === BUSCADOR === */
+#buscador-form {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  margin-top: 10px; /* <--- ESTE ES EL CAMBIO PARA BAJAR LA CAJA */
+  position: relative;
+  z-index: 10;
+}
 form#buscador-form input,
 form#buscador-form select {
   border-radius: 8px;
@@ -56,85 +55,51 @@ form#buscador-form select {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
   border: 1px solid #ced4da;
 }
-form#buscador-form button {
-  border-radius: 8px;
-  font-weight: 600;
-}
+form#buscador-form button { border-radius: 8px; font-weight: 600; }
 
 /* === TARJETAS DE EVENTOS === */
-.card-evento,
-.event-card {
+.card-evento {
   background: white;
   border-radius: 12px;
-  padding: 1rem;
-  margin-bottom: 2rem;
+  border: none;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   overflow: hidden;
   height: 100%;
-  display: flex;
-  flex-direction: column;
 }
 .card-evento:hover {
-  transform: translateY(-10px);
+  transform: translateY(-8px);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
 }
 .card-evento img {
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
   max-height: 220px;
   object-fit: cover;
   width: 100%;
 }
-.card-evento .card-body {
-  padding: 1.2rem;
-  flex-grow: 1;
-}
-.card-evento h5 {
-  font-size: 1.2rem;
-  font-weight: bold;
-  margin-bottom: 0.5rem;
-}
-.card-evento p {
-  font-size: 0.95rem;
-  color: #444;
-  margin-bottom: 0.4rem;
+.card-evento .card-body { padding: 1.2rem; }
+.card-evento h5 { font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem; color: #2c3e50; }
+.card-evento p.artista { font-size: 0.95rem; color: #6c757d; font-weight: 500; margin-bottom: 1rem; }
+
+/* Etiqueta flotante */
+.badge-categoria {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
 }
 
-/* Botones en footer de tarjeta */
-.card-evento .card-footer {
-  background-color: transparent;
-  border-top: none;
-  padding-top: 0;
-}
+/* === BOTONES Y FOOTER === */
+.btn-outline-light { border-width: 2px; font-weight: 600; padding: 0.6rem 1.5rem; }
+.btn-outline-light:hover { background-color: white; color: #212529; }
+footer { background-color: #343a40; color: white; text-align: center; padding: 1.5rem 0; margin-top: 3rem; font-size: 0.9rem; }
 
-/* === BOTONES DE ACCIÓN === */
-.btn-outline-light {
-  border-width: 2px;
-  font-weight: 600;
-  padding: 0.6rem 1.5rem;
-}
-.btn-outline-light:hover {
-  background-color: white;
-  color: #212529;
-}
-
-/* === FOOTER === */
-footer {
-  background-color: #343a40;
-  color: white;
-  text-align: center;
-  padding: 1.5rem 0;
-  margin-top: 3rem;
-  font-size: 0.9rem;
-}
-
-/* === RESPONSIVE EXTRAS === */
 @media (max-width: 768px) {
-  .hero h1 {
-    font-size: 2.3rem;
-  }
-  .card-evento img {
-    max-height: 180px;
-  }
+  .hero h1 { font-size: 2.3rem; }
+  .card-evento img { max-height: 180px; }
+  #buscador-form { margin-top: 0; padding: 15px; }
 }
